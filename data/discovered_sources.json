@@ -1345,7 +1345,9 @@
     "Etsy2",
     "ciq",
     "HUMAN",
-    "clipboard"
+    "clipboard",
+    "validio",
+    "fullenrich"
   ],
   "ingested": [
     "outrider",
