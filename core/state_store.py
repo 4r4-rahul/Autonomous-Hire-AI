@@ -166,6 +166,12 @@ def _merge_states(disk: dict, caller: dict) -> dict:
     by_id: dict = {a.get("id"): a for a in disk.get("applications", [])}
     for a in caller.get("applications", []):
         prev = by_id.get(a.get("id"))
+        # A deliberate skip on disk (it carries a skip_reason: stale cleanup, dead-link sweep, user
+        # skip) is a DECISION, like a submit. A stale snapshot still holding pending_review must not
+        # resurrect it. Restores go through mutate_state, which writes directly and is unaffected.
+        if (prev is not None and prev.get("status") == "skipped" and prev.get("skip_reason")
+                and a.get("status") == "pending_review"):
+            continue
         if prev is None or _APP_PRIO.get(a.get("status"), 0) >= _APP_PRIO.get(prev.get("status"), 0):
             by_id[a.get("id")] = a
     out["applications"] = list(by_id.values())

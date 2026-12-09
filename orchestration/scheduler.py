@@ -688,7 +688,11 @@ async def job_dead_link_sweep() -> None:
     moment they're filled — ~30-40/day here). Definitive-dead-only (ATS API 404/410), protects
     already-applied apps, reversible (status→skipped). Keeps the review-queue count trustworthy."""
     try:
-        from agents.application.queue_sweeper import sweep_dead_queue
+        from agents.application.queue_sweeper import sweep_dead_queue, sweep_stale_queue
+        try:
+            logger.info("scheduled_stale_sweep_done", **sweep_stale_queue(max_age_days=14))
+        except Exception as e:
+            logger.warning("scheduled_stale_sweep_failed", error=str(e)[:140])
         r = await sweep_dead_queue(apply=True)
         logger.info("scheduled_dead_link_sweep_done", **r)
     except Exception as e:

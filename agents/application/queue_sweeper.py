@@ -115,3 +115,29 @@ if __name__ == "__main__":
     import sys
     r = asyncio.run(sweep_dead_queue(apply="--apply" in sys.argv))
     print(r)
+
+
+def sweep_stale_queue(max_age_days: int = 14, apply: bool = True) -> dict:
+    """Skip pending_review apps whose posting is older than max_age_days (posted_at, else
+    discovered_at, else the app's created_at). Reversible: status -> skipped with a skip_reason."""
+    from datetime import datetime, timezone, timedelta
+    cut = (datetime.now(timezone.utc) - timedelta(days=max_age_days)).date().isoformat()
+    n = 0
+    with mutate_state(dedup=False) as state:
+        jobs = {j.get("id"): j for j in state.get("job_listings", [])}
+
+        def _day(a: dict) -> str:
+            j = jobs.get(a.get("job_id"), {})
+            for v in (j.get("posted_at"), j.get("discovered_at"), a.get("created_at")):
+                if v and str(v)[:4].isdigit():
+                    return str(v)[:10]
+            return ""
+
+        for a in state.get("applications", []):
+            if a.get("status") == "pending_review" and _day(a) < cut:
+                n += 1
+                if apply:
+                    a["status"] = "skipped"
+                    a["skip_reason"] = f"stale: posting older than {max_age_days} days"
+    logger.info("stale_queue_sweep", skipped=n, cutoff=cut, applied=apply)
+    return {"stale_skipped": n, "cutoff": cut}
