@@ -118,13 +118,14 @@ def auto_submit_gate(app: dict, job: JobListing, fit_score: dict, profile: dict,
     if app.get("referral_first") and not app.get("referral_done"):
         reasons.append("referral-first: warm intro pending (defer cold auto-apply)")
 
-    # 6) W2-ONLY: hands-off auto-apply is restricted to direct-employer W2 roles. Never cold-submit a
-    # contract/staffing role automatically (they rarely sponsor and the terms need a human's eyes).
-    etype = classify_employment(job.get("source", ""),
-                                job.get("role_title") or job.get("title", ""),
-                                job.get("description", ""))
-    if etype != "w2":
-        reasons.append(f"employment: {etype} (auto-apply is W2-only)")
+    # 6) EMPLOYMENT TYPE: open to all (C2C, contract, W2, full-time) as of 2026-12-09.
+    # Set AUTO_APPLY_W2_ONLY=1 to restore the old W2-only restriction.
+    if os.getenv("AUTO_APPLY_W2_ONLY", "0") == "1":
+        etype = classify_employment(job.get("source", ""),
+                                    job.get("role_title") or job.get("title", ""),
+                                    job.get("description", ""))
+        if etype != "w2":
+            reasons.append(f"employment: {etype} (auto-apply is W2-only)")
 
     # 7) PROFILE FIT: don't auto-burn an apply slot on a structural mismatch (research/devrel/heavy-ML).
     # Sink < 1.0 means off-profile — defer those to human judgement rather than a hands-off send.

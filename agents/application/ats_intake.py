@@ -52,7 +52,7 @@ from core.company_caps import cap_for as _cap_for, count_against_cap as _counts_
 # Freshness gate: skip postings older than this when the age is known. Measured from the more
 # recent of posted/updated (see apply_url_resolver._newer_iso), so an actively-maintained req isn't
 # dropped. 30d is the hard floor; the queue is sorted freshest-first so recency is prioritized too.
-_MAX_AGE_DAYS = 30
+_MAX_AGE_DAYS = 14   # tightened from 30 on 2026-12-09: only the newest roles
 
 # Location relevance — Rahul is US-based + needs US sponsorship. Drop clearly-foreign roles.
 _FOREIGN = ("france", "paris", "marseille", "lyon", "germany", "munich", "berlin", "hamburg",
