@@ -1446,7 +1446,11 @@
     "newtonx",
     "nevis",
     "Vitol",
-    "PatternAI"
+    "PatternAI",
+    "alpacahealth",
+    "finni-health",
+    "cognition",
+    "n8n"
   ],
   "ingested": [
     "outrider",
